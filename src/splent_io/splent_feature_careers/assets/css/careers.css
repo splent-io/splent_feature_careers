@@ -1,0 +1,122 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Public careers application form — styled to match the theme via brand
+   tokens. Loaded through the asset registry (register_asset in init_feature),
+   never inline or from a CDN. Mirrors the contact form look.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.careers-intro {
+    max-width: 560px;
+    margin-bottom: 1.25rem;
+    color: var(--brand-text, #2b2b2b);
+}
+
+.careers-form {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.5rem;
+    background: var(--brand-bg, #ffffff);
+    border: 1px solid var(--brand-border, #e5e7eb);
+    border-radius: var(--brand-radius, 8px);
+}
+
+.careers-form__flashes {
+    max-width: 560px;
+    margin-bottom: 1.25rem;
+}
+
+.careers-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: 0;
+}
+
+.careers-form label {
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--brand-heading, #222222);
+}
+
+.careers-form .form-control {
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1px solid var(--brand-border, #e5e7eb);
+    border-radius: var(--brand-radius, 6px);
+    background: var(--brand-bg, #ffffff);
+    color: var(--brand-text, #2b2b2b);
+    font: inherit;
+}
+
+.careers-form .form-control:focus {
+    outline: none;
+    border-color: var(--brand-primary, #DD3333);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary, #DD3333) 20%, transparent);
+}
+
+.careers-hint {
+    color: var(--brand-muted, #6b7280);
+    font-size: .85rem;
+}
+
+/* File input: the native "choose file" button, restyled as a ghost button so
+   it matches the theme's secondary actions on any skin */
+.careers-form input[type="file"].form-control {
+    padding: .45rem .5rem;
+    cursor: pointer;
+}
+
+.careers-form input[type="file"]::file-selector-button {
+    margin-right: .85rem;
+    padding: .45rem 1rem;
+    border: 1px solid var(--brand-primary, #DD3333);
+    border-radius: var(--brand-radius, 6px);
+    background: transparent;
+    color: var(--brand-primary, #DD3333);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.careers-form input[type="file"]::file-selector-button:hover {
+    background: var(--brand-primary, #DD3333);
+    color: #ffffff;
+}
+
+/* Consent checkbox reads as one clickable sentence, not a form row */
+.careers-consent__label {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-weight: 400;
+    font-size: .95rem;
+    color: var(--brand-text, #2b2b2b);
+    cursor: pointer;
+}
+
+.careers-consent__label input[type="checkbox"] {
+    margin-top: .2rem;
+    flex-shrink: 0;
+}
+
+.careers-form .btn {
+    align-self: flex-start;
+}
+
+/* Captcha widget breathing room */
+.careers-form .cf-turnstile,
+.careers-form .g-recaptcha {
+    margin: .25rem 0;
+}
+
+/* ── Admin inbox actions ──────────────────────────────────────────────────── */
+.careers-actions {
+    white-space: nowrap;
+}
+
+.careers-actions .btn svg {
+    display: block;
+}
