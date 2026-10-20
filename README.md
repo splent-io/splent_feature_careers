@@ -26,7 +26,7 @@ The screens under `/admin/careers`, the CV downloads among them, open for
 the accounts whose role is `admin` or `staff`, the same pair the admin
 dashboard lets in. Any other signed-in account gets 403 and does not see the
 Careers link in the sidebar, and an anonymous visitor is sent to log in. The
-application form stays open to everyone.
+application form stays open to everyone, signed in or not.
 
 There is no setting for these roles, and a refinement cannot replace the
 views that check them, because it may add routes to this feature but never
