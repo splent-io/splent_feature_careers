@@ -9,15 +9,18 @@ from flask import (
     send_file,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_careers import careers_bp
 from splent_io.splent_feature_careers.signals import (
     careers_created,
     careers_submitting,
 )
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+
+# Only the panel's accounts read applications and CVs (as in the admin dashboard).
+PANEL_ROLES = ("admin", "staff")
 
 careers_service = service_proxy("CareersService")
 
@@ -122,7 +125,7 @@ def index():
 # ADMIN — applications inbox
 # =====================================================================
 @careers_bp.route("/admin/careers", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template(
         "careers/admin/list.html",
@@ -131,7 +134,7 @@ def admin_index():
 
 
 @careers_bp.route("/admin/careers/<int:application_id>/cv", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_cv(application_id):
     application = careers_service.get_or_404(application_id)
     path = careers_service.cv_path(application)
@@ -146,7 +149,7 @@ def admin_cv(application_id):
 
 
 @careers_bp.route("/admin/careers/<int:application_id>/read", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_read(application_id):
     careers_service.mark_read(application_id)
     flash("Application marked as read.", "success")
@@ -154,7 +157,7 @@ def admin_read(application_id):
 
 
 @careers_bp.route("/admin/careers/<int:application_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(application_id):
     careers_service.delete_application(application_id)
     flash("Application deleted.", "success")

@@ -11,7 +11,9 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # has_role, which hides the admin link from the accounts the panel
+    # refuses, lives in the framework since 1.19.0.
+    "splent_framework>=1.19.0",
 ]
 
 [tool.setuptools]
@@ -37,7 +39,7 @@ archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/careers", "/admin/careers/<int:application_id>/cv", "/admin/careers/<int:application_id>/delete", "/admin/careers/<int:application_id>/read", "/careers"]
-blueprints = []
+blueprints = ["careers_bp"]
 models     = ["CareersApplication"]
 commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar"]
@@ -45,6 +47,9 @@ services   = ["CareersService"]
 signals    = ["careers-created", "careers-submitting"]
 translations = ["es"]
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = []
@@ -57,7 +62,7 @@ services  = ["CareersService"]
 templates = ["careers/admin/list.html", "careers/index.html"]
 models    = ["CareersApplication"]
 hooks     = ["layout.authenticated_sidebar"]
-routes    = false
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
