@@ -26,7 +26,7 @@ careers_service = service_proxy("CareersService")
 
 
 # =====================================================================
-# PUBLIC — the application form
+# PUBLIC, the application form
 # =====================================================================
 @careers_bp.route("/careers", methods=["GET", "POST"])
 def index():
@@ -36,7 +36,7 @@ def index():
         )
 
     # Let any listener (a captcha provider, a spam filter…) veto the
-    # submission. careers knows nothing about captchas — they connect to
+    # submission. careers knows nothing about captchas. They connect to
     # this signal.
     results = careers_submitting.send(
         None, form=request.form, remoteip=request.remote_addr
@@ -72,7 +72,7 @@ def index():
         return redirect(url_for("careers.index"))
 
     # Notify the configured recipient. The application is already saved, so
-    # a mail failure must not lose it — wrap in try/except and still flash
+    # a mail failure must not lose it, so wrap in try/except and still flash
     # success. The CV travels as an admin link, never as an attachment, so
     # the mailbox never becomes a second copy of personal data.
     mail = service_proxy("MailService")
@@ -122,7 +122,7 @@ def index():
 
 
 # =====================================================================
-# ADMIN — applications inbox
+# ADMIN, applications inbox
 # =====================================================================
 @careers_bp.route("/admin/careers", methods=["GET"])
 @role_required(*PANEL_ROLES)
