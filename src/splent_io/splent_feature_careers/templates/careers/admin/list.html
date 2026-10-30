@@ -79,10 +79,9 @@
                 </button>
               </form>
             {% endif %}
-            <form method="POST"
+            <form data-confirm-tone="danger" data-confirm="{{ _('Delete this application?') }}" method="POST"
                   action="{{ url_for('careers.admin_delete', application_id=a.id) }}"
-                  class="d-inline"
-                  onsubmit="return confirm('{{ _('Delete this application?') }}');">
+                  class="d-inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit"
                       class="btn btn-sm btn-danger"
