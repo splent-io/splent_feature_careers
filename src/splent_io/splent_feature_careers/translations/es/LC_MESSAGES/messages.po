@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-14 12:00+0000\n"
+"POT-Creation-Date: 2026-10-31 18:13+0000\n"
 "PO-Revision-Date: 2026-08-14 12:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -17,6 +17,32 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_careers/routes.py:45
+msgid "Too many applications from this address. Try again later."
+msgstr ""
+"Se han enviado demasiadas candidaturas desde esta dirección. Inténtalo "
+"más tarde."
+
+#: src/splent_io/splent_feature_careers/routes.py:48
+msgid "Spam check failed, please try again."
+msgstr "La comprobación antispam ha fallado. Inténtalo de nuevo."
+
+#: src/splent_io/splent_feature_careers/routes.py:60
+msgid "First name, last name and email are required."
+msgstr "El nombre, los apellidos y el correo son obligatorios."
+
+#: src/splent_io/splent_feature_careers/routes.py:74
+msgid "The CV must be a PDF file of up to 5 MB."
+msgstr "El CV tiene que ser un PDF de 5 MB como mucho."
+
+#: src/splent_io/splent_feature_careers/routes.py:157
+msgid "Application marked as read."
+msgstr "Candidatura marcada como leída."
+
+#: src/splent_io/splent_feature_careers/routes.py:165
+msgid "Application deleted."
+msgstr "Candidatura eliminada."
 
 #: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:3
 #: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:9
@@ -57,15 +83,19 @@ msgstr "Titulación"
 msgid "Curriculum (PDF, optional)"
 msgstr "Currículum (PDF, opcional)"
 
-#: src/splent_io/splent_feature_careers/templates/careers/index.html:68
+#: src/splent_io/splent_feature_careers/templates/careers/index.html:84
 msgid "A brief resume in PDF, up to 5 MB."
 msgstr "Un currículum breve en PDF, de hasta 5 MB."
 
-#: src/splent_io/splent_feature_careers/templates/careers/index.html:78
-msgid "Keep me on the official candidate list and contact me when a position opens."
-msgstr "Quiero estar en la lista oficial de candidatos para que me aviséis cuando haya un puesto disponible."
+#: src/splent_io/splent_feature_careers/templates/careers/index.html:93
+msgid ""
+"Keep me on the official candidate list and contact me when a position "
+"opens."
+msgstr ""
+"Quiero estar en la lista oficial de candidatos para que me aviséis cuando"
+" haya un puesto disponible."
 
-#: src/splent_io/splent_feature_careers/templates/careers/index.html:89
+#: src/splent_io/splent_feature_careers/templates/careers/index.html:104
 msgid "Send application"
 msgstr "Enviar candidatura"
 
@@ -73,66 +103,68 @@ msgstr "Enviar candidatura"
 msgid "Applications submitted through the careers form."
 msgstr "Candidaturas enviadas desde el formulario de empleo."
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:28
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:27
 msgid "Candidate"
 msgstr "Candidato"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:29
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:28
 msgid "CV"
 msgstr "CV"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:30
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:29
 msgid "Candidate list"
 msgstr "Lista de candidatos"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:31
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:30
 msgid "Date"
 msgstr "Fecha"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:32
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:31
 msgid "Status"
 msgstr "Estado"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:33
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:32
 msgid "Actions"
 msgstr "Acciones"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:46
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:50
 msgid "Download"
 msgstr "Descargar"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:49
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:53
 msgid "none"
 msgstr "sin CV"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:55
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:58
 msgid "yes"
 msgstr "sí"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:57
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:60
 msgid "no"
 msgstr "no"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:63
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:66
 msgid "read"
 msgstr "leída"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:65
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:68
 msgid "unread"
 msgstr "sin leer"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:74
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:78
 msgid "Mark read"
 msgstr "Marcar leída"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:81
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:82
 msgid "Delete this application?"
 msgstr "¿Eliminar esta candidatura?"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:84
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:88
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:89
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:103
+#: src/splent_io/splent_feature_careers/templates/careers/admin/list.html:104
 msgid "No applications yet."
 msgstr "Aún no hay candidaturas."
+

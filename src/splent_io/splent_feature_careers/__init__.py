@@ -1,3 +1,5 @@
+import os
+
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.nav.nav_registry import register_nav_item
 from splent_framework.services.service_locator import register_service
@@ -10,6 +12,14 @@ careers_bp = create_blueprint(__name__)
 def init_feature(app):
     from splent_framework.assets.asset_registry import register_asset
     from splent_framework.settings.settings_schema import register_settings
+    from splent_framework.storage import register_storage_move
+
+    # The CVs careers kept in the product's shared protected uploads go to
+    # its private folder of the storage at start (splent storage:migrate).
+    protected = app.config.get("PROTECTED_UPLOADS_DIR") or os.path.join(
+        app.instance_path, "protected_uploads"
+    )
+    register_storage_move("careers", os.path.join(protected, "careers"))
 
     register_service(app, "CareersService", CareersService)
 

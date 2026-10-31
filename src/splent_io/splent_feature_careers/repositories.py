@@ -6,10 +6,14 @@ class CareersRepository(BaseRepository):
     def __init__(self):
         super().__init__(CareersApplication)
 
-    def all_newest_first(self) -> list[CareersApplication]:
+    def newest_first(self):
+        """Every application, newest first, in an order rows cannot swap in."""
         return CareersApplication.query.order_by(
-            CareersApplication.created_at.desc()
-        ).all()
+            CareersApplication.created_at.desc(), CareersApplication.id.desc()
+        )
+
+    def all_newest_first(self) -> list[CareersApplication]:
+        return self.newest_first().all()
 
     def pending(self) -> list[CareersApplication]:
         return (

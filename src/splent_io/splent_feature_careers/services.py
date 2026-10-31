@@ -1,7 +1,8 @@
 import os
 import uuid
 
-from flask import current_app
+
+from splent_framework.storage import feature_storage
 
 from splent_io.splent_feature_careers.models import CareersApplication
 from splent_io.splent_feature_careers.repositories import CareersRepository
@@ -32,6 +33,12 @@ class CareersService(BaseService):
         """Every application, newest first."""
         return self.repository.all_newest_first()
 
+    def applications_page(self):
+        """The page of applications the request asks for, newest first."""
+        from splent_framework.pages import page_of
+
+        return page_of(self.repository.newest_first())
+
     def pending_count(self) -> int:
         """How many applications are still unread (for the sidebar badge)."""
         return CareersApplication.query.filter_by(read=False).count()
@@ -42,15 +49,10 @@ class CareersService(BaseService):
 
     # ── CV storage ───────────────────────────────────────────────────────
     def cv_dir(self) -> str:
-        """Where CVs live. Outside static/ so the web server never exposes
-        them; only the admin download route can send them. Shares the
-        product's protected uploads volume when one is configured (media
-        mounts it in production), falling back to the instance path.
-        """
-        base = current_app.config.get("PROTECTED_UPLOADS_DIR") or os.path.join(
-            current_app.instance_path, "protected_uploads"
-        )
-        return os.path.join(base, "careers")
+        """Where CVs live: careers' private folder of the storage
+        (splent_framework.storage), which nothing serves; only the admin
+        download route sends them."""
+        return feature_storage(__name__).private_dir
 
     def store_cv(self, file_storage) -> str:
         """Persist an uploaded CV and return the stored filename.

@@ -1,29 +1,31 @@
-import os
-
 from flask import (
     abort,
     flash,
     redirect,
     render_template,
     request,
-    send_file,
     url_for,
 )
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_careers import careers_bp
-from splent_io.splent_feature_careers.signals import (
-    careers_created,
-    careers_submitting,
-)
+from splent_io.splent_feature_careers.signals import careers_created
 from splent_framework.decorators.decorators import role_required
+from splent_framework.guard import RATE_LIMITED, form_guard
+from splent_framework.roles import PANEL_ROLES
+from splent_framework.services.file_access import send_protected_file
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 from splent_framework.urls import external_url_for
 
-# Only the panel's accounts read applications and CVs (as in the admin dashboard).
-PANEL_ROLES = ("admin", "staff")
 
 careers_service = service_proxy("CareersService")
+
+# Applications one address may send an hour (CAREERS_MAX_PER_HOUR), and the
+# veto of careers-submitting, the signal a captcha listens to.
+careers_guard = form_guard(
+    "careers", "splent_feature_careers", per_address=5, setting="CAREERS_MAX_PER_HOUR"
+)
 
 
 # =====================================================================
@@ -36,14 +38,14 @@ def index():
             "careers/index.html", intro=get_config("careers").get("intro")
         )
 
-    # Let any listener (a captcha provider, a spam filter…) veto the
-    # submission. careers knows nothing about captchas. They connect to
-    # this signal.
-    results = careers_submitting.send(
-        None, form=request.form, remoteip=request.remote_addr
-    )
-    if any(value is False for _, value in results):
-        flash("Spam check failed, please try again.", "danger")
+    refused = careers_guard.check()
+    if refused:
+        if refused.reason == RATE_LIMITED:
+            flash(
+                _("Too many applications from this address. Try again later."), "danger"
+            )
+        else:
+            flash(_("Spam check failed, please try again."), "danger")
         return redirect(url_for("careers.index"))
 
     first_name = (request.form.get("first_name") or "").strip()
@@ -55,7 +57,7 @@ def index():
     cv_file = request.files.get("cv")
 
     if not (first_name and last_name and email):
-        flash("First name, last name and email are required.", "danger")
+        flash(_("First name, last name and email are required."), "danger")
         return redirect(url_for("careers.index"))
 
     try:
@@ -69,7 +71,7 @@ def index():
             cv_file=cv_file,
         )
     except ValueError:
-        flash("The CV must be a PDF file of up to 5 MB.", "danger")
+        flash(_("The CV must be a PDF file of up to 5 MB."), "danger")
         return redirect(url_for("careers.index"))
 
     # Notify the configured recipient. The application is already saved, so
@@ -124,9 +126,9 @@ def index():
 @careers_bp.route("/admin/careers", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
+    page = careers_service.applications_page()
     return render_template(
-        "careers/admin/list.html",
-        applications=careers_service.all_applications(),
+        "careers/admin/list.html", applications=page.items, page=page
     )
 
 
@@ -135,12 +137,15 @@ def admin_index():
 def admin_cv(application_id):
     application = careers_service.get_or_404(application_id)
     path = careers_service.cv_path(application)
-    if not path or not os.path.isfile(path):
+    if not path:
         abort(404)
-    return send_file(
+    # The framework's protected send: a 404 for a file that is gone or
+    # outside careers' folder, no cache anywhere, and the front's nginx
+    # doing the transfer where PROTECTED_FILES_ACCEL_PREFIX says so.
+    return send_protected_file(
         path,
+        careers_service.cv_dir(),
         mimetype="application/pdf",
-        as_attachment=True,
         download_name=application.cv_original_name or f"cv-{application.id}.pdf",
     )
 
@@ -149,7 +154,7 @@ def admin_cv(application_id):
 @role_required(*PANEL_ROLES)
 def admin_read(application_id):
     careers_service.mark_read(application_id)
-    flash("Application marked as read.", "success")
+    flash(_("Application marked as read."), "success")
     return redirect(url_for("careers.admin_index"))
 
 
@@ -157,5 +162,5 @@ def admin_read(application_id):
 @role_required(*PANEL_ROLES)
 def admin_delete(application_id):
     careers_service.delete_application(application_id)
-    flash("Application deleted.", "success")
+    flash(_("Application deleted."), "success")
     return redirect(url_for("careers.admin_index"))
