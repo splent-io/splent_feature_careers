@@ -18,6 +18,7 @@ from splent_io.splent_feature_careers.signals import (
 from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+from splent_framework.urls import external_url_for
 
 # Only the panel's accounts read applications and CVs (as in the admin dashboard).
 PANEL_ROLES = ("admin", "staff")
@@ -94,11 +95,7 @@ def index():
         if application.cv_filename:
             lines.append(
                 "CV: "
-                + url_for(
-                    "careers.admin_cv",
-                    application_id=application.id,
-                    _external=True,
-                )
+                + external_url_for("careers.admin_cv", application_id=application.id)
             )
         else:
             lines.append("CV: not provided")
