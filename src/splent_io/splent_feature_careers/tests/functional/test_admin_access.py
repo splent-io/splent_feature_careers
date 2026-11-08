@@ -107,8 +107,8 @@ class _NoMail:
 
 @pytest.fixture(autouse=True)
 def _cv_storage(test_app, tmp_path, monkeypatch):
-    """Keep the CVs these tests store out of the product's uploads."""
-    monkeypatch.setitem(test_app.config, "PROTECTED_UPLOADS_DIR", str(tmp_path))
+    """Keep the CVs these tests store out of the product's storage."""
+    monkeypatch.setitem(test_app.config, "SPLENT_STORAGE_DIR", str(tmp_path))
 
 
 def _ids(endpoint):
