@@ -3,6 +3,7 @@ import os
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.nav.nav_registry import register_nav_item
 from splent_framework.services.service_locator import register_service
+from splent_framework.utils.path_utils import protected_uploads_dir
 
 from splent_io.splent_feature_careers.services import CareersService
 
@@ -16,10 +17,11 @@ def init_feature(app):
 
     # The CVs careers kept in the product's shared protected uploads go to
     # its private folder of the storage at start (splent storage:migrate).
-    protected = app.config.get("PROTECTED_UPLOADS_DIR") or os.path.join(
-        app.instance_path, "protected_uploads"
+    # Asked for then, not now: media puts PROTECTED_UPLOADS_DIR in the
+    # config, and it may load after careers.
+    register_storage_move(
+        "careers", lambda app: os.path.join(protected_uploads_dir(), "careers")
     )
-    register_storage_move("careers", os.path.join(protected, "careers"))
 
     register_service(app, "CareersService", CareersService)
 
