@@ -21,6 +21,20 @@ from splent_framework.urls import external_url_for
 
 careers_service = service_proxy("CareersService")
 
+
+def _form():
+    return render_template(
+        "careers/index.html", intro=get_config("careers").get("intro")
+    )
+
+
+def _again(message, status):
+    """The form as the visitor filled it, with what is wrong. The CV has to
+    be chosen again: a browser never fills a file field."""
+    flash(message, "danger")
+    return _form(), status
+
+
 # Applications one address may send an hour (CAREERS_MAX_PER_HOUR), and the
 # veto of careers-submitting, the signal a captcha listens to.
 careers_guard = form_guard(
@@ -34,19 +48,15 @@ careers_guard = form_guard(
 @careers_bp.route("/careers", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
-        return render_template(
-            "careers/index.html", intro=get_config("careers").get("intro")
-        )
+        return _form()
 
     refused = careers_guard.check()
     if refused:
         if refused.reason == RATE_LIMITED:
-            flash(
-                _("Too many applications from this address. Try again later."), "danger"
+            return _again(
+                _("Too many applications from this address. Try again later."), 429
             )
-        else:
-            flash(_("Spam check failed, please try again."), "danger")
-        return redirect(url_for("careers.index"))
+        return _again(_("Spam check failed, please try again."), 400)
 
     first_name = (request.form.get("first_name") or "").strip()
     last_name = (request.form.get("last_name") or "").strip()
@@ -57,8 +67,7 @@ def index():
     cv_file = request.files.get("cv")
 
     if not (first_name and last_name and email):
-        flash(_("First name, last name and email are required."), "danger")
-        return redirect(url_for("careers.index"))
+        return _again(_("First name, last name and email are required."), 400)
 
     try:
         application = careers_service.create_application(
@@ -71,8 +80,7 @@ def index():
             cv_file=cv_file,
         )
     except ValueError:
-        flash(_("The CV must be a PDF file of up to 5 MB."), "danger")
-        return redirect(url_for("careers.index"))
+        return _again(_("The CV must be a PDF file of up to 5 MB."), 400)
 
     # Notify the configured recipient. The application is already saved, so
     # a mail failure must not lose it, so wrap in try/except and still flash
