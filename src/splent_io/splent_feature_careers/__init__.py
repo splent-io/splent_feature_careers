@@ -66,7 +66,3 @@ def init_feature(app):
         ],
         icon="briefcase",
     )
-
-
-def inject_context_vars(app):
-    return {}

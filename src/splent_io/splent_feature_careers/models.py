@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from splent_framework.dates import utcnow
 from splent_framework.db import db
 
 
@@ -26,7 +25,7 @@ class CareersApplication(db.Model):
     cv_filename = db.Column(db.String(255), nullable=True)
     cv_original_name = db.Column(db.String(255), nullable=True)
     talent_pool = db.Column(db.Boolean, default=False, index=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
     read = db.Column(db.Boolean, default=False, index=True)
 
     @property
