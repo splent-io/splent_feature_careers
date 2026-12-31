@@ -12,11 +12,11 @@ from splent_io.splent_feature_careers import careers_bp
 from splent_io.splent_feature_careers.signals import careers_created
 from splent_framework.decorators.decorators import role_required
 from splent_framework.guard import RATE_LIMITED, form_guard
+from splent_framework.pages import page_of
 from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.file_access import send_protected_file
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
-from splent_framework.urls import external_url_for
 
 
 careers_service = service_proxy("CareersService")
@@ -82,43 +82,7 @@ def index():
     except ValueError:
         return _again(_("The CV must be a PDF file of up to 5 MB."), 400)
 
-    # Notify the configured recipient. The application is already saved, so
-    # a mail failure must not lose it, so wrap in try/except and still flash
-    # success. The CV travels as an admin link, never as an attachment, so
-    # the mailbox never becomes a second copy of personal data.
-    mail = service_proxy("MailService")
-    recipient = get_config("careers").get("recipient") or ""
-    if not recipient:
-        try:
-            recipient = mail.from_address()
-        except Exception:
-            recipient = None
-
-    if recipient:
-        lines = [
-            f"Name: {application.full_name}",
-            f"Email: {application.email}",
-            f"University: {application.university or 'not provided'}",
-            f"Degree: {application.degree or 'not provided'}",
-            "Talent pool: " + ("yes" if application.talent_pool else "no"),
-        ]
-        if application.cv_filename:
-            lines.append(
-                "CV: "
-                + external_url_for("careers.admin_cv", application_id=application.id)
-            )
-        else:
-            lines.append("CV: not provided")
-        try:
-            mail.send(
-                to=recipient,
-                subject="[Careers] Application from " + application.full_name,
-                body="\n".join(lines) + "\n",
-                reply_to=application.email,
-            )
-        except Exception:
-            pass
-
+    careers_service.notify(application)
     careers_created.send(None, application=application)
 
     success = get_config("careers").get("success_message") or (
@@ -134,7 +98,7 @@ def index():
 @careers_bp.route("/admin/careers", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
-    page = careers_service.applications_page()
+    page = page_of(careers_service.applications_newest_first())
     return render_template(
         "careers/admin/list.html", applications=page.items, page=page
     )

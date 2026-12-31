@@ -22,6 +22,9 @@ class CareersRepository(BaseRepository):
             .all()
         )
 
+    def count_pending(self) -> int:
+        return CareersApplication.query.filter_by(read=False).count()
+
     def talent_pool(self) -> list[CareersApplication]:
         return (
             CareersApplication.query.filter_by(talent_pool=True)

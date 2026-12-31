@@ -1,12 +1,13 @@
 import os
 import uuid
 
-
 from splent_framework.storage import feature_storage
 
-from splent_io.splent_feature_careers.models import CareersApplication
 from splent_io.splent_feature_careers.repositories import CareersRepository
 from splent_framework.services.BaseService import BaseService
+from splent_framework.services.service_locator import service_proxy
+from splent_framework.settings.settings_schema import get_config
+from splent_framework.urls import external_url_for
 
 # A CV is a small document; anything bigger than this is not a resume.
 MAX_CV_BYTES = 5 * 1024 * 1024
@@ -33,15 +34,13 @@ class CareersService(BaseService):
         """Every application, newest first."""
         return self.repository.all_newest_first()
 
-    def applications_page(self):
-        """The page of applications the request asks for, newest first."""
-        from splent_framework.pages import page_of
-
-        return page_of(self.repository.newest_first())
+    def applications_newest_first(self):
+        """The query of every application, for a screen to page."""
+        return self.repository.newest_first()
 
     def pending_count(self) -> int:
         """How many applications are still unread (for the sidebar badge)."""
-        return CareersApplication.query.filter_by(read=False).count()
+        return self.repository.count_pending()
 
     def talent_pool(self):
         """Applicants who consented to stay on the candidate list."""
@@ -108,6 +107,41 @@ class CareersService(BaseService):
             cv_original_name=cv_original_name,
             read=False,
         )
+
+    def notify(self, application):
+        """Mail an application to the configured recipient, or to the address
+        the site sends from. It is already saved, so a mail that fails must
+        not lose it. The CV travels as an admin link, never as an attachment,
+        so the mailbox never becomes a second copy of personal data."""
+        mail = service_proxy("MailService")
+        recipient = get_config("careers").get("recipient") or ""
+        if not recipient:
+            try:
+                recipient = mail.from_address()
+            except Exception:
+                recipient = None
+        if not recipient:
+            return
+        cv = "not provided"
+        if application.cv_filename:
+            cv = external_url_for("careers.admin_cv", application_id=application.id)
+        lines = [
+            f"Name: {application.full_name}",
+            f"Email: {application.email}",
+            f"University: {application.university or 'not provided'}",
+            f"Degree: {application.degree or 'not provided'}",
+            "Talent pool: " + ("yes" if application.talent_pool else "no"),
+            f"CV: {cv}",
+        ]
+        try:
+            mail.send(
+                to=recipient,
+                subject="[Careers] Application from " + application.full_name,
+                body="\n".join(lines) + "\n",
+                reply_to=application.email,
+            )
+        except Exception:
+            pass
 
     def mark_read(self, application_id):
         """Flag an application as read."""
